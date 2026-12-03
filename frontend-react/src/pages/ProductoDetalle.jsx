@@ -5,15 +5,18 @@ import BotonFavorito from "../components/BotonFavorito.jsx";
 
 function ProductoDetalle() {
   const { id } = useParams();
-  
+
   const { agregarAlCarrito } = useContext(CartContext);
   const [producto, setProducto] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [agregado, setAgregado] = useState(false);
+  const [otros, setOtros] = useState([]);
 
   useEffect(() => {
     setCargando(true);
     setError(null);
+    setAgregado(false);
     fetch("http://localhost:4000/api/productos/" + id)
       .then((res) => {
         if (!res.ok) throw new Error("No encontrado");
@@ -25,7 +28,14 @@ function ProductoDetalle() {
   }, [id]);
 
   useEffect(() => {
-    if(!producto) return;
+    fetch("http://localhost:4000/api/productos")
+      .then((res) => res.json())
+      .then((datos) => setOtros(datos))
+      .catch(() => setOtros([]));
+  }, []);
+
+  useEffect(() => {
+    if (!producto) return;
     const tituloAnterior = document.title;
     document.title = producto.nombre + " | TechStore";
 
@@ -34,6 +44,10 @@ function ProductoDetalle() {
     };
   }, [producto]);
 
+  const relacionados = otros
+    .filter((p) => String(p.id) !== id)
+    .slice(0, 3);
+
   function agregar() {
     agregarAlCarrito({
       id: producto.id,
@@ -41,6 +55,7 @@ function ProductoDetalle() {
       precio: producto.precio,
       imagen: producto.imagen,
     });
+    setAgregado(true);
   }
 
   if (cargando) {
@@ -62,6 +77,7 @@ function ProductoDetalle() {
   }
 
   return (
+    <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-8">
         <Link
           to="/productos"
@@ -88,24 +104,53 @@ function ProductoDetalle() {
               {producto.descripcion}
             </p>
             <p className="font-mono text-3xl font-bold">{producto.precio}</p>
+
             <div className="mt-4 flex items-center gap-3">
-            <button
-              onClick={agregar}
-              className="flex-1 bg-ink text-paper rounded-card py-4 text-sm font-semibold hover:bg-accent transition-colors"
+              <button
+                onClick={agregar}
+                disabled={agregado}
+                className="flex-1 bg-ink text-paper rounded-card py-4 px-6 text-sm font-semibold hover:bg-accent transition-colors disabled:opacity-60 disabled:hover:bg-ink"
               >
-              Agregar al carrito
-            </button>
-            <BotonFavorito
-              producto={{
-                id: producto.id,
-                nombre: producto.nombre,
-                precio: producto.precio,
-                imagen: producto.imagen,
-              }}
-            />
+                {agregado ? "Agregado al carrito" : "Agregar al carrito"}
+              </button>
+              <BotonFavorito
+                producto={{
+                  id: producto.id,
+                  nombre: producto.nombre,
+                  precio: producto.precio,
+                  imagen: producto.imagen,
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
+
+      {relacionados.length > 0 && (
+        <section className="flex flex-col gap-6 pt-8 border-t border-gray-200">
+          <h2 className="font-display font-bold text-2xl tracking-tight">
+            También te puede interesar
+          </h2>
+
+          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+            {relacionados.map((p) => (
+              <Link
+                key={p.id}
+                to={"/productos/" + p._id}
+                className="group flex flex-col gap-3 rounded-card p-3 hover:bg-gray-50 transition-colors"
+              >
+                <img
+                  src={p.imagen}
+                  alt={p.nombre}
+                  className="w-full aspect-[16/10] object-cover rounded-2xl"
+                />
+                  <span className="font-semibol">{p.nombre}</span>
+                  <span className="font-mono text-sm text-gray-500">{p.precio}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ const enlaces = [
 
 function Navbar() {
   const { items } = useContext(CartContext);
-  const { usuario, logout } = useContext(AuthContext);
+  const { usuario, rol, logout } = useContext(AuthContext);
   const [abierto, setAbierto] = useState(false);
   const unidades = items.reduce((suma, item) => suma + item.cantidad, 0);
 
@@ -53,6 +53,14 @@ function Navbar() {
           </Link>
           {usuario ? (
             <div className="hidden md:flex items-center gap-4">
+              {rol === "admin" && (
+                <Link
+                  to="/admin"
+                  className="text-sm font-medium text-gray-700 hover:text-ink transition-colors"
+                >
+                  Administración
+                </Link>
+              )}
               <Link
                 to="/cuenta"
                 className="text-sm font-medium text-gray-700 hover:text-ink transition-colors"
@@ -144,6 +152,15 @@ function Navbar() {
             >
               {usuario ? (
                 <div className="flex flex-col gap-5">
+                  {rol === "admin" && (
+                    <Link
+                      to="/admin"
+                      onClick={cerrar}
+                      className="font-display font-semibold text-3xl tracking-tight text-gray-500"
+                    >
+                      Administración
+                    </Link>
+                  )}
                   <Link
                     to="/cuenta"
                     onClick={cerrar}

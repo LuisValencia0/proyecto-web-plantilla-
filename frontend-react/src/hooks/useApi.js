@@ -19,9 +19,15 @@ function useApi(ruta) {
           headers: { Authorization: "Bearer " + localStorage.getItem("token") },
         });
 
-        // 401: no hay token. 403: el token ya no sirve (venció o está mal).
+        // 401: no hay token. 403: el token ya no sirve (venció o está mal)...
+        // ...o la sesión está bien pero falta el permiso (el rol). En ese caso no se cierra nada.
         // Se cierra la sesión y se manda a ingresar, para volver después a esta misma página.
         if (respuesta.status === 401 || respuesta.status === 403) {
+          const cuerpo = await respuesta.json();
+          if (respuesta.status === 403 && /rol/.test(cuerpo.error)) {
+            setError("No tienes permiso para ver esto.");
+            return;
+          }
           logout();
           navegar("/login", {
             state: {

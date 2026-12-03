@@ -78,7 +78,10 @@ function Home() {
 
         {/* Producto Destacado */}
         {destacado && (
-          <div className="relative w-full max-w-md lg:w-105 shrink-0 aspect-square bg-gray-50 rounded-[20px] overflow-hidden border border-gray-300">
+          <Link
+          to={"/productos/" + destacado._id}
+          className="relative w-full max-w-md lg:w-105 shrink-0 aspect-square bg-gray-50 rounded-[20px] overflow-hidden borde"
+          >
             <img
               src={destacado.imagen}
               alt={destacado.nombre}
@@ -91,7 +94,7 @@ function Home() {
                 {destacado.precio}
               </p>
             </div>
-          </div>
+          </Link>
         )}
       </section>
 
